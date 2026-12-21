@@ -1,5 +1,8 @@
 import os
+import re
+import sys
 import uuid
+import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +18,7 @@ INFO = {
     "angsa": {"latin": "Anser anser", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
     "burung_air": {"latin": "Aves (Anatidae/Rallidae/Ardeidae)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
     "iguana": {"latin": "Iguana iguana", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
+    "kalkun": {"latin": "Meleagris gallopavo", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
     "merak": {"latin": "Pavo muticus", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
     "merpati": {"latin": "Columba livia", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (bertelur)"},
     "rusa": {"latin": "Rusa timorensis (Cervus timorensis)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "viviparous (melahirkan)"},
@@ -43,7 +47,7 @@ model = models.load_model(MODEL_PATH)
 if DATA_DIR.exists():
     CLASSES = sorted(os.listdir(DATA_DIR))
 else:
-    CLASSES = ["angsa", "ayam", "burung_air", "iguana", "merak", "merpati", "rusa", "ular"]
+    CLASSES = ["angsa", "ayam", "burung_air", "iguana", "kalkun", "merak", "merpati", "rusa", "ular"]
 
 
 def predict_file(path: Path):
@@ -248,6 +252,239 @@ def predict():
         "path": str(dest),
         "info": info,
     })
+
+
+TRAIN_SCRIPT = HERE / "train_satwa.py"
+TRAIN_LOG = ROOT / "training_ui.log"
+TRAIN = {"proc": None, "pid": None, "cmd": "python wkwk/train_satwa.py", "started": False, "handled": True}
+
+
+STUDIO_HTML = """<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SatwaLens Studio</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: sans-serif; margin: 0; background: #fff; color: #111; font-size: 16px; }
+  .wrap { max-width: 1080px; margin: 28px auto; padding: 0 18px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  h1 { margin: 0; font-size: 26px; }
+  a { color: #111; }
+  .grid { display: grid; grid-template-columns: 400px 1fr; gap: 24px; margin-top: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { border: 1px solid #ddd; border-radius: 10px; padding: 18px; background: #fff; }
+  h2 { margin: 0 0 14px; font-size: 19px; }
+  label { display: block; font-weight: bold; margin: 12px 0 6px; }
+  select, input[type=text], input[type=file] { width: 100%; font-size: 15px; padding: 9px; border: 1px solid #bbb; border-radius: 6px; background: #fff; }
+  input[type=file] { padding: 8px; }
+  button { margin-top: 16px; width: 100%; font-size: 17px; font-weight: bold; padding: 13px; border-radius: 8px; border: 1px solid #111; background: #111; color: #fff; cursor: pointer; }
+  button:disabled { background: #777; border-color: #777; cursor: wait; }
+  .ghost { background: #fff; color: #111; }
+  .msg { margin-top: 12px; font-size: 14px; color: #333; min-height: 20px; }
+  ul.classes { list-style: none; padding: 0; margin: 10px 0 0; max-height: 150px; overflow: auto; border: 1px solid #eee; border-radius: 6px; }
+  ul.classes li { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid #f0f0f0; text-transform: capitalize; }
+  ul.classes li:last-child { border-bottom: none; }
+  .cmd { background: #f2f2f2; border: 1px solid #ddd; border-radius: 6px; padding: 10px 12px; font-family: monospace; font-size: 14px; margin: 8px 0 4px; }
+  .status { font-weight: bold; margin: 10px 0; }
+  pre#log { background: #111; color: #eee; border-radius: 8px; padding: 14px; height: 430px; overflow: auto; font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>SatwaLens Studio</h1>
+    <a href="/">&larr; Kembali ke deteksi</a>
+  </header>
+  <div class="grid">
+    <section class="card">
+      <h2>Tambah data training</h2>
+      <form id="upForm">
+        <label for="target">Kelas yang sudah ada</label>
+        <select id="target" name="target"></select>
+        <label for="newClass">Atau buat kelas baru</label>
+        <input type="text" id="newClass" name="new_class" placeholder="contoh kalkun">
+        <label for="files">Foto (boleh banyak, JPG/PNG/HEIC)</label>
+        <input type="file" id="files" name="files" multiple accept="image/*,.heic,.heif">
+        <button type="submit">Upload foto</button>
+        <div class="msg" id="upMsg"></div>
+      </form>
+      <label>Jumlah data per kelas</label>
+      <ul class="classes" id="classes"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Training model</h2>
+      <div>Perintah yang dijalankan</div>
+      <div class="cmd" id="cmd">python wkwk/train_satwa.py</div>
+      <button id="trainBtn" type="button">Mulai training</button>
+      <div class="status" id="status">Belum ada training berjalan.</div>
+      <pre id="log">Log akan muncul di sini.</pre>
+    </section>
+  </div>
+</div>
+<script>
+const targetSel = document.getElementById('target');
+const classesEl = document.getElementById('classes');
+const logEl = document.getElementById('log');
+const statusEl = document.getElementById('status');
+const btn = document.getElementById('trainBtn');
+const cmdEl = document.getElementById('cmd');
+const upMsg = document.getElementById('upMsg');
+
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+async function refresh() {
+  let d;
+  try { d = await (await fetch('/studio/api/state')).json(); }
+  catch(e) { return; }
+  cmdEl.textContent = d.cmd || 'python wkwk/train_satwa.py';
+  statusEl.textContent = d.running ? 'Training berjalan, tunggu sampai selesai...' : (d.started ? 'Training selesai atau idle.' : 'Belum ada training berjalan.');
+  btn.disabled = !!d.running;
+  btn.textContent = d.running ? 'Training berjalan...' : 'Mulai training';
+  logEl.textContent = d.log || '';
+  logEl.scrollTop = logEl.scrollHeight;
+  const names = d.classes || [];
+  targetSel.innerHTML = names.map(c => `<option value="${esc(c.name)}">${esc(c.name)} (${c.count})</option>`).join('');
+  classesEl.innerHTML = names.map(c => `<li><span>${esc(c.name)}</span><span>${c.count}</span></li>`).join('');
+}
+
+const upForm = document.getElementById('upForm');
+upForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  upMsg.textContent = 'Mengunggah...';
+  const fd = new FormData(upForm);
+  try {
+    const r = await fetch('/studio/upload', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { upMsg.textContent = d.error || 'Gagal upload.'; return; }
+    upMsg.textContent = d.saved + ' foto masuk ke kelas ' + d.class + '. Latih model agar aktif.';
+    upForm.reset();
+    refresh();
+  } catch(err) { upMsg.textContent = 'Gagal upload.'; }
+});
+
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  statusEl.textContent = 'Memulai training...';
+  try {
+    const r = await fetch('/studio/train', { method: 'POST' });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { statusEl.textContent = d.error || 'Tidak bisa memulai.'; refresh(); return; }
+  } catch(e) { statusEl.textContent = 'Gagal memulai training.'; }
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>"""
+
+
+@app.route("/studio")
+def studio():
+    return STUDIO_HTML
+
+
+@app.route("/studio/api/state")
+def studio_state():
+    global model, CLASSES
+    proc = TRAIN.get("proc")
+    running = proc is not None and proc.poll() is None
+    if proc is not None and proc.poll() is not None and not TRAIN.get("handled", True):
+        TRAIN["handled"] = True
+        if proc.returncode == 0:
+            try:
+                model = models.load_model(MODEL_PATH)
+                if DATA_DIR.exists():
+                    CLASSES = sorted([p.name for p in DATA_DIR.iterdir() if p.is_dir()])
+                with open(TRAIN_LOG, "a", encoding="utf-8") as f:
+                    f.write("\n[Studio] Training selesai. Model baru dimuat.\n")
+            except Exception as e:
+                with open(TRAIN_LOG, "a", encoding="utf-8") as f:
+                    f.write(f"\n[Studio] Gagal memuat model baru: {e}\n")
+    classes = []
+    if DATA_DIR.exists():
+        for p in sorted(DATA_DIR.iterdir()):
+            if p.is_dir():
+                classes.append({"name": p.name, "count": len([x for x in p.iterdir() if x.is_file()])})
+    if not classes:
+        classes = [{"name": c, "count": 0} for c in CLASSES]
+    log = ""
+    if TRAIN_LOG.exists():
+        log = TRAIN_LOG.read_bytes()[-9000:].decode("utf-8", errors="replace")
+    return jsonify({
+        "running": running,
+        "started": TRAIN.get("started", False),
+        "cmd": TRAIN.get("cmd"),
+        "classes": classes,
+        "log": log,
+    })
+
+
+def _slug_class(value):
+    value = (value or "").strip().lower()
+    value = re.sub(r"[^a-z0-9_]+", "_", value)
+    value = re.sub(r"_+", "_", value).strip("_")
+    return value
+
+
+@app.route("/studio/upload", methods=["POST"])
+def studio_upload():
+    global CLASSES
+    new_cls = _slug_class(request.form.get("new_class", ""))
+    target = (request.form.get("target") or "").strip()
+    if new_cls:
+        cls = new_cls
+    elif re.fullmatch(r"[a-z0-9_]+", target) and target in CLASSES:
+        cls = target
+    else:
+        return jsonify({"ok": False, "error": "Kelas tidak valid."}), 400
+    files = [f for f in request.files.getlist("files") if f and f.filename]
+    if not files:
+        return jsonify({"ok": False, "error": "Tidak ada file foto."}), 400
+    target_dir = DATA_DIR / cls
+    target_dir.mkdir(parents=True, exist_ok=True)
+    saved = 0
+    for f in files:
+        try:
+            img = Image.open(f).convert("RGB")
+        except Exception:
+            continue
+        img.save(target_dir / f"{uuid.uuid4().hex}.jpg", "JPEG", quality=92)
+        saved += 1
+    if DATA_DIR.exists():
+        CLASSES = sorted([p.name for p in DATA_DIR.iterdir() if p.is_dir()])
+    elif cls not in CLASSES:
+        CLASSES.append(cls)
+    if saved == 0:
+        return jsonify({"ok": False, "error": "Tidak ada foto yang bisa dibaca."}), 400
+    return jsonify({"ok": True, "saved": saved, "class": cls, "classes": CLASSES,
+                    "note": "Latih model agar foto atau kelas baru aktif."})
+
+
+@app.route("/studio/train", methods=["POST"])
+def studio_train():
+    proc = TRAIN.get("proc")
+    if proc is not None and proc.poll() is None:
+        return jsonify({"ok": False, "error": "Training sudah berjalan."}), 409
+    TRAIN_LOG.parent.mkdir(parents=True, exist_ok=True)
+    cmd_display = "python wkwk/train_satwa.py"
+    with open(TRAIN_LOG, "w", encoding="utf-8") as f:
+        f.write("$ " + cmd_display + "\n")
+        f.write("cwd: " + str(ROOT) + "\n\n")
+    logf = open(TRAIN_LOG, "ab")
+    p = subprocess.Popen(
+        [sys.executable, "-u", str(TRAIN_SCRIPT)],
+        cwd=str(ROOT),
+        stdout=logf,
+        stderr=subprocess.STDOUT,
+        start_new_session=True,
+    )
+    TRAIN.update({"proc": p, "pid": p.pid, "cmd": cmd_display, "started": True, "handled": False})
+    return jsonify({"ok": True, "pid": p.pid, "cmd": cmd_display})
 
 
 if __name__ == "__main__":
