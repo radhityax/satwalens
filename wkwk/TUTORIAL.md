@@ -621,39 +621,3 @@ satwalens/
 ├── confusion_matrix.png
 └── uploads/ (auto dibuat web app)
 ```
-
----
-
-## Catatan "Mecut AI" (Poin Penting)
-
-1. **Jangan fine-tune base model** — pakai `training=False`. Fine-tune butuh GPU + learning rate kecil + waktu lama, di CPU biasa collapse.
-2. **Class weight wajib** — tanpa itu kelas minoritas (merpati 60, rusa 60) bakal kalah telak.
-3. **Foto kampus awalnya test-only, sekarang ikut training atas saran dosen** — awalnya semua foto kampus murni data uji ("Foto HP saya, bukan Kaggle"). Setelah *domain shift* parah, dosen menyuruh foto lapangan dijadikan latih juga. Batas jujurnya: split validasi 20% tetap tidak dilatih, dan jangan sebut akurasi di foto latih sebagai akurasi uji.
-4. **Domain shift itu fitur, bukan bug** — tunjukkan di slide: "Model latih foto studio, uji foto lapangan → akurasi turun, wajar."
-5. **`burung_air` itu grup, bukan spesies** — isinya bebek/angsa (Anatidae), coot (Rallidae), egret/bittern (Ardeidae). Kalau ditanya, sebut itu penyederhanaan kelas.
-
----
-
-Siap pakai. Tinggal `source .venv/bin/activate` → jalanin script urut 5→6→7→8 → presentasi.
-
----
-
-## Kalau Ditanya Dosen (Jawab Singkat)
-
-| Pertanyaan | Jawaban |
-|---|---|
-| Kenapa pakai transfer learning? | Foto kita cuma ratusan. Model pretrained ImageNet sudah punya filter dasar, tinggal dilatih kepala classifier-nya. |
-| Kenapa MobileNetV2, bukan ResNet? | Lebih ringan, pakai depthwise separable convolution, tetap akurat, jalan di CPU laptop. |
-| Kenapa gak latih CNN dari nol? | Butuh jutaan foto. Dataset kita gak cukup, hasilnya bakal overfitting. |
-| Foto kampus sekarang masuk training? | Awalnya tidak (murni data uji), tapi atas saran dosen foto lapangan ikut dilatih supaya model adaptif ke background dan pencahayaan kampus. Akurasi jujur tetap dari split validasi 20% yang tidak dipakai latih. |
-| Kenapa ada class_weight? | Jumlah foto per kelas gak seimbang (220 vs 60). Tanpa timbangan, model memihak kelas banyak. |
-| Kenapa base MobileNetV2 dibekukan? | Biar BatchNorm gak ikut bergerak. Pernah coba di-unfreeze, hasilnya semua foto jadi satu kelas. |
-| Kenapa HEIC diubah dulu? | PIL gak bisa baca HEIC. `pillow-heif` daftarin opener, lalu di-`convert('RGB')`. |
-| Kenapa Flask, bukan Gradio? | Web Python biasa, gampang di-debug dan di-`curl`. Fokus tetap ke training ML di laptop. |
-| Kenapa pakai confusion matrix? | Akurasi saja gak cukup. CM nunjukin salah tebaknya ke kelas mana. |
-| Kenapa seed 42? | Biar hasilnya sama kalau demo diulang. |
-| Kenapa foto kampus ada yang salah tebak? | *Domain shift*: latih foto studio Kaggle, uji foto HP lapangan, objeknya kecil. Sebagian sudah diperbaiki dengan menambah foto kampus berlabel ke training; foto baru yang belum dilatih masih bisa meleset. |
-| Apa itu overfitting? | Model hafal data latih tapi gagal di data baru. Augmentasi + dropout + base beku mencegahnya. |
-| Kenapa ada model biner angsa? | Baseline. Kalau model 8-kelas meleset pas demo, model biner lebih stabil. |
-| Oviparous vs viviparous? | Oviparous = bertelur (burung, iguana, ayam). Viviparous = melahirkan (rusa). Ular campuran, tergantung spesies. |
-| Kenapa `burung_air` pakai latin Aves? | Kelas itu grup: bebek/angsa (Anatidae), coot (Rallidae), egret/bittern (Ardeidae). Satu latin gak mewakili semua. |
