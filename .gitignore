@@ -7,3 +7,14 @@
 venv/
 .venv/
 *.zip
+
+# catatan pribadi dan bahan dosen, jangan dipublikasikan
+CATATAN*
+catatan*
+NOTES*
+notes*
+TODO*
+*.local.md
+*_pribadi*
+*_dosen*
+LAPORAN_MODEL.md
