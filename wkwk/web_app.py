@@ -62,23 +62,35 @@ HTML = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SatwaLens - Deteksi Satwa</title>
   <style>
-    body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; text-align: center; color: #111; }
-    h1 { margin-bottom: 4px; }
-    .sub { color: #555; margin-top: 0; }
-    #preview { max-width: 100%; max-height: 320px; width: auto; margin: 14px auto 0; border-radius: 12px; border: 2px dashed #bbb; cursor: zoom-in; object-fit: contain; display: none; }
-    input[type=file] { margin: 18px 0 6px; }
-    .badge { display: inline-block; font-size: 24px; font-weight: bold; padding: 10px 20px; border-radius: 6px; color: #fff; background: #111; text-transform: capitalize; }
-    .loading { margin: 18px; color: #555; }
-    .probs { list-style: none; padding: 0; margin: 14px auto; max-width: 300px; text-align: left; }
+    * { box-sizing: border-box; }
+    body { font-family: sans-serif; margin: 0; background: #fff; color: #111; }
+    .wrap { max-width: 980px; margin: 30px auto; padding: 0 18px; }
+    header { text-align: center; }
+    h1 { margin: 0 0 4px; }
+    .sub { color: #555; margin: 0; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 26px; align-items: start; margin-top: 22px; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .right { min-height: 0; }
+    }
+    .left { text-align: center; }
+    .samples p { color: #555; font-size: 14px; margin: 0 0 10px; }
+    .thumbs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 14px; }
+    .sample { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid #ddd; }
+    .sample:hover { border-color: #111; }
+    input[type=file] { margin: 6px 0 14px; font-size: 14px; }
+    .shot { position: relative; width: 100%; max-width: 340px; aspect-ratio: 1 / 1; margin: 0 auto; border: 2px dashed #bbb; border-radius: 10px; background: #fafafa; overflow: hidden; display: grid; place-items: center; }
+    .shot-hint { color: #888; font-size: 14px; padding: 14px; }
+    #preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; cursor: zoom-in; border: none; border-radius: 0; max-height: none; margin: 0; }
+    .right { border: 1px solid #e3e3e3; border-radius: 10px; padding: 18px; min-height: 340px; background: #fff; text-align: left; }
+    .placeholder { color: #888; font-size: 14px; }
+    .badge { display: inline-block; font-size: 22px; font-weight: bold; padding: 9px 18px; border-radius: 6px; color: #fff; background: #111; text-transform: capitalize; }
+    .loading { color: #555; margin: 14px 0; }
+    .probs { list-style: none; padding: 0; margin: 14px 0; max-width: 100%; text-align: left; }
     .probs li { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid #e5e5e5; font-size: 15px; text-transform: capitalize; }
     .probs li.top { font-weight: bold; }
-    .card { text-align: left; margin: 8px auto 0; max-width: 420px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; line-height: 1.5; }
+    .card { text-align: left; margin: 8px 0 0; max-width: 100%; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; line-height: 1.5; }
     .card b { color: #111; }
-    .samples { margin: 22px auto 6px; max-width: 440px; }
-    .samples p { color: #555; font-size: 14px; margin-bottom: 10px; }
-    .thumbs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .sample { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid #ddd; }
-    .sample:hover { border-color: #111; }
     #lightbox { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,.88); align-items: center; justify-content: center; }
     #lightbox.show { display: flex; }
     #lightbox img { max-width: 94%; max-height: 90%; border-radius: 8px; }
@@ -87,22 +99,37 @@ HTML = """<!doctype html>
   </style>
 </head>
 <body>
-  <h1>SatwaLens</h1>
-  <p class="sub">Upload foto satwa, atau klik foto contoh.</p>
+  <div class="wrap">
+    <header>
+      <h1>SatwaLens</h1>
+      <p class="sub">Upload foto satwa, atau klik foto contoh.</p>
+    </header>
 
-  <div class="samples">
-    <div class="thumbs">
-      <img class="sample" data-name="angsa.jpg" src="/samples/angsa.jpg" alt="angsa">
-      <img class="sample" data-name="ayam.jpg" src="/samples/ayam.jpg" alt="ayam">
-      <img class="sample" data-name="merak_betina.jpg" src="/samples/merak_betina.jpg" alt="merak">
-      <img class="sample" data-name="iguana.jpg" src="/samples/iguana.jpg" alt="iguana">
+    <div class="grid">
+      <section class="left">
+        <div class="samples">
+          <p>Foto contoh</p>
+          <div class="thumbs">
+            <img class="sample" data-name="angsa.jpg" src="/samples/angsa.jpg" alt="angsa">
+            <img class="sample" data-name="ayam.jpg" src="/samples/ayam.jpg" alt="ayam">
+            <img class="sample" data-name="merak_betina.jpg" src="/samples/merak_betina.jpg" alt="merak">
+            <img class="sample" data-name="iguana.jpg" src="/samples/iguana.jpg" alt="iguana">
+          </div>
+        </div>
+
+        <input type="file" id="file" accept="image/*">
+
+        <div class="shot" id="shot">
+          <span class="shot-hint" id="shotHint">Pilih foto atau klik foto contoh</span>
+          <img id="preview" src="" alt="preview">
+        </div>
+      </section>
+
+      <section class="right" id="result">
+        <div class="placeholder">Hasil prediksi akan muncul di sini.</div>
+      </section>
     </div>
   </div>
-
-  <input type="file" id="file" accept="image/*">
-  <br>
-  <img id="preview" src="" alt="preview">
-  <div id="result"></div>
 
   <div id="lightbox">
     <button id="lbClose" type="button" aria-label="Tutup">&times;</button>
