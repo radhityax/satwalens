@@ -19,7 +19,6 @@ Susun data `satwa7/<kelas>/*.jpg`, minimal 60 gambar per kelas.
 
 ```bash
 python wkwk/train_satwa.py
-python wkwk/finetune_satwa.py   # opsional, partial fine-tuning
 ```
 
 Model tersimpan ke `satwa7_model.h5`.
@@ -38,7 +37,3 @@ Model tersimpan ke `satwa7_model.h5`.
 python wkwk/eval_kampus.py     # tulis csv/hasil_uji_kampus.csv
 python wkwk/plot_report.py     # tulis images/training_curves.png dan images/validasi_per_kelas.png
 ```
-
-## Catatan
-
-`test_angsa.py` adalah eksperimen biner awal yang butuh path data Kaggle lokal. Tidak dipakai oleh web app.

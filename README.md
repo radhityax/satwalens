@@ -27,15 +27,6 @@ Susun dataset di `satwa7/<kelas>/`, satu subfolder per kelas, minimal sekitar 60
 python wkwk/train_satwa.py
 ```
 
-Tahap ini melatih classification head dengan frozen MobileNetV2 feature extractor dan menyimpan `satwa7_model.h5`. Partial fine-tuning lanjutan dapat dijalankan dengan `python wkwk/finetune_satwa.py`.
-
 Kelas: angsa, ayam, burung_air, iguana, merak, merpati, rusa, ular.
-
-## Catatan
-
-- Gambar kampus awalnya merupakan held-out test set; atas masukan dosen, sebagian kemudian ditambahkan ke training set.
-- Akurasi holdout validation 89% (174/195). Confusion matrix yang dihitung pada training set bersifat in-sample diagnostic, bukan held-out test accuracy.
-- Flask development server ditujukan untuk demo lokal, bukan production WSGI server.
-- Dataset Kaggle dan gambar asli tidak disertakan dalam repo.
 
 Dokumentasi lengkap ada di `wkwk/TUTORIAL.md`.
