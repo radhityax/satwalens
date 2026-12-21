@@ -62,32 +62,28 @@ HTML = """<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SatwaLens - Deteksi Satwa</title>
   <style>
-    body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; text-align: center; color: #1c2733; }
+    body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; text-align: center; color: #111; }
     h1 { margin-bottom: 4px; }
-    .sub { color: #5a6b7b; margin-top: 0; }
+    .sub { color: #555; margin-top: 0; }
     #preview { max-width: 100%; max-height: 320px; width: auto; margin: 14px auto 0; border-radius: 12px; border: 2px dashed #bbb; cursor: zoom-in; object-fit: contain; display: none; }
     input[type=file] { margin: 18px 0 6px; }
-    .badge { display: inline-block; font-size: 26px; font-weight: bold; padding: 12px 22px; border-radius: 10px; color: #fff; background: #1565c0; text-transform: capitalize; }
-    .loading { margin: 18px; color: #5a6b7b; }
-    .bars { margin: 16px auto; max-width: 420px; text-align: left; }
-    .bar-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 14px; }
-    .bar-label { width: 88px; text-transform: capitalize; }
-    .track { flex: 1; background: #e6ebf2; border-radius: 6px; height: 14px; overflow: hidden; }
-    .fill { height: 100%; background: #9bb8d8; }
-    .fill.top { background: #1565c0; }
-    .pct { width: 44px; text-align: right; }
-    .card { text-align: left; margin: 8px auto 0; max-width: 420px; background: #f7f9fc; border: 1px solid #e3e8ef; border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
-    .card b { color: #1565c0; }
+    .badge { display: inline-block; font-size: 24px; font-weight: bold; padding: 10px 20px; border-radius: 6px; color: #fff; background: #111; text-transform: capitalize; }
+    .loading { margin: 18px; color: #555; }
+    .probs { list-style: none; padding: 0; margin: 14px auto; max-width: 300px; text-align: left; }
+    .probs li { display: flex; justify-content: space-between; padding: 7px 2px; border-bottom: 1px solid #e5e5e5; font-size: 15px; text-transform: capitalize; }
+    .probs li.top { font-weight: bold; }
+    .card { text-align: left; margin: 8px auto 0; max-width: 420px; background: #f5f5f5; border: 1px solid #ddd; border-radius: 8px; padding: 14px 16px; line-height: 1.5; }
+    .card b { color: #111; }
     .samples { margin: 22px auto 6px; max-width: 440px; }
-    .samples p { color: #5a6b7b; font-size: 14px; margin-bottom: 10px; }
+    .samples p { color: #555; font-size: 14px; margin-bottom: 10px; }
     .thumbs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    .sample { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 2px solid #ddd; transition: border-color .15s; }
-    .sample:hover { border-color: #1565c0; }
+    .sample { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; cursor: pointer; border: 2px solid #ddd; }
+    .sample:hover { border-color: #111; }
     #lightbox { display: none; position: fixed; inset: 0; z-index: 999; background: rgba(0,0,0,.88); align-items: center; justify-content: center; }
     #lightbox.show { display: flex; }
     #lightbox img { max-width: 94%; max-height: 90%; border-radius: 8px; }
     #lbClose { position: absolute; top: 12px; right: 22px; font-size: 42px; line-height: 1; color: #fff; background: none; border: none; cursor: pointer; }
-    #lbClose:hover { color: #ffcccc; }
+    #lbClose:hover { color: #ccc; }
   </style>
 </head>
 <body>
@@ -132,21 +128,17 @@ HTML = """<!doctype html>
       result.appendChild(badge);
 
       const top = [...data.probs].sort((a, b) => b[1] - a[1]).slice(0, 3);
-      const bars = el("div", "bars");
+      const list = el("ul", "probs");
       top.forEach(([c, p], i) => {
-        const row = el("div", "bar-row");
-        const lab = el("span", "bar-label");
-        lab.textContent = c;
-        const track = el("div", "track");
-        const fill = el("div", "fill" + (i === 0 ? " top" : ""));
-        fill.style.width = (p * 100).toFixed(1) + "%";
-        track.appendChild(fill);
-        const pct = el("span", "pct");
-        pct.textContent = Math.round(p * 100) + "%";
-        row.append(lab, track, pct);
-        bars.appendChild(row);
+        const li = el("li", i === 0 ? "top" : "");
+        const name = el("span");
+        name.textContent = c;
+        const val = el("span");
+        val.textContent = Math.round(p * 100) + "%";
+        li.append(name, val);
+        list.appendChild(li);
       });
-      result.appendChild(bars);
+      result.appendChild(list);
 
       const info = el("div", "card");
       info.innerHTML =
