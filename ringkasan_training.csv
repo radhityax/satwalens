@@ -1,0 +1,16 @@
+metrik,nilai,keterangan
+model,MobileNetV2 transfer learning,backbone pretrained ImageNet; kepala GlobalAveragePooling + Dropout0.2 + Dense softmax 8
+jumlah_kelas,8,"angsa, ayam, burung_air, iguana, merak, merpati, rusa, ular"
+total_foto_dataset_akhir,1178,setelah penambahan 200 foto bebek (drake + red-breasted merganser)
+foto_validasi_holdout,195,"20% split, seed 42, pada dataset 978 foto"
+akurasi_validasi_holdout,0.89,174/195; metrik generalisasi utama yang tidak bias
+akurasi_kampus_insample,0.87,68/78 foto berlabel; foto kampus ikut training jadi ini bukan uji buta
+akurasi_latih_finetune_epoch_terakhir,0.976,FT3 epoch 8; angka in-sample pada batch latih, jangan dipakai sebagai akurasi uji
+total_parameter,2268232,seluruh parameter model
+parameter_dilatih_tahap_awal,10248,hanya kepala classifier; backbone MobileNetV2 dibekukan
+parameter_dilatih_finetune,1673608,40 lapisan atas + kepala; semua BatchNorm tetap beku
+epoch_tahap_awal,15,"Adam lr=1e-4, batch 16, class_weight balanced, augmentasi flip/rotasi/zoom"
+epoch_finetune,6_lalu_8,"Adam lr=1e-5; FT2 lalu FT3; fine-tune terbatas agar fitur dasar tidak rusak"
+seed_acak,42,supaya pembagian data dan hasil dapat direproduksi
+thread_cpu,2,batasan 2 core agar laptop tidak lag
+catatan_metodologis,lihat_LAPORAN_MODEL.md_bagian_8,"val 89% diukur sebelum penambahan 200 bebek dan fine-tune akhir; model final dilatih ulang di seluruh 1178 foto. Untuk test kampus yang sepenuhnya bersih, sisakan 15-20% foto atau ambil foto baru yang tidak pernah masuk training."

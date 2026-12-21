@@ -1,0 +1,10 @@
+kelas,benar,total_validasi,recall
+angsa,25,25,1.00
+ayam,20,23,0.87
+burung_air,24,37,0.65
+iguana,24,24,1.00
+merak,21,21,1.00
+merpati,13,16,0.81
+rusa,22,22,1.00
+ular,25,27,0.93
+TOTAL,174,195,0.89

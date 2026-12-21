@@ -1,0 +1,7 @@
+tensorflow
+flask
+pillow
+pillow-heif
+numpy
+scikit-learn
+matplotlib

@@ -25,12 +25,24 @@ INFO = {
 
 app = Flask(__name__)
 
-MODEL_PATH = "/mnt/430356562D272084/new-era-git/data_science/satwa7_model.h5"
-UPLOAD_DIR = Path("/mnt/430356562D272084/new-era-git/data_science/wkwk/uploads")
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+MODEL_PATH = ROOT / "satwa7_model.h5"
+DATA_DIR = ROOT / "satwa7"
+UPLOAD_DIR = HERE / "uploads"
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
+if not MODEL_PATH.exists():
+    raise SystemExit(
+        f"Model tidak ditemukan: {MODEL_PATH}\n"
+        "Latih dulu: python wkwk/train_satwa.py"
+    )
+
 model = models.load_model(MODEL_PATH)
-CLASSES = sorted(os.listdir("/mnt/430356562D272084/new-era-git/data_science/satwa7"))
+if DATA_DIR.exists():
+    CLASSES = sorted(os.listdir(DATA_DIR))
+else:
+    CLASSES = ["angsa", "ayam", "burung_air", "iguana", "merak", "merpati", "rusa", "ular"]
 
 def predict_file(path: Path):
     img = Image.open(path).convert("RGB").resize((224, 224))

@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 os.environ["TF_NUM_INTEROP_THREADS"] = "1"
 os.environ["TF_NUM_INTRAOP_THREADS"] = "2"
@@ -16,10 +17,11 @@ tf.keras.utils.set_random_seed(42)
 tf.config.threading.set_intra_op_parallelism_threads(2)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
-DATA_DIR = "/mnt/430356562D272084/new-era-git/data_science/satwa7"
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "satwa7"
+MODEL_PATH = ROOT / "satwa7_model.h5"
 CLASSES = sorted(os.listdir(DATA_DIR))
 EPOCHS = 15
-MODEL_PATH = "/mnt/430356562D272084/new-era-git/data_science/satwa7_model.h5"
 
 train_ds = tf.keras.utils.image_dataset_from_directory(
     DATA_DIR, image_size=(224, 224), batch_size=16,
