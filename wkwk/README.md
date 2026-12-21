@@ -25,7 +25,15 @@ Siapkan data di `satwa7/<kelas>/*.jpg`, minimal sekitar 60 foto per kelas, lalu 
 python wkwk/train_satwa.py
 ```
 
-Model tersimpan ke `satwa7_model.h5`.
+Model tahap beku tersimpan ke `satwa7_model.h5`.
+
+Fine-tune lanjutan opsional setelah `train_satwa.py` selesai:
+
+```bash
+python wkwk/finetune_satwa.py
+```
+
+`finetune_satwa.py` membuka 40 lapisan atas dengan learning rate kecil, seluruh BatchNorm tetap beku, memakai semua data, lalu menyimpan model akhir ke `satwa7_model.h5`.
 
 ## Evaluasi foto
 
