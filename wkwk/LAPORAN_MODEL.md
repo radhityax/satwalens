@@ -135,6 +135,14 @@ Rincian per kelas:
 
 Kelas `burung_air` paling sulit karena merupakan kelompok campuran (bebek, angsa-hutan, coot, egret, bittern) yang beberapa jenisnya mirip satu sama lain dan mirip angsa.
 
+![Kurva akurasi dan loss fine-tune FT3](../training_curves.png)
+
+*Gambar 1. Kurva akurasi dan loss latih fine-tune FT3 (8 epoch). Ini data latih in-sample, bukan kurva validasi; akurasi generalisasi utama tetap 89% holdout.*
+
+![Recall validasi per kelas](../validasi_per_kelas.png)
+
+*Gambar 2. Recall validasi holdout per kelas (174/195 = 89%). Garis biru putus-putus adalah rata-rata 89%; batang merah menandakan kelas di bawah 75% (burung_air 65%).*
+
 Model biner pendukung (angsa vs bukan angsa) juga dibuat sebagai baseline dan mencapai akurasi validasi sekitar 88%.
 
 ### 5.2 Evaluasi foto kampus
