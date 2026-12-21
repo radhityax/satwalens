@@ -1,10 +1,10 @@
 # SatwaLens
 
-Klasifikasi foto satwa kampus. MobileNetV2, transfer learning, Flask.
+Klasifikasi gambar satwa kampus dengan MobileNetV2 transfer learning dan backend Flask.
 
-Model siap pakai ada di `satwa7_model.h5`. Tidak perlu training ulang untuk mencoba.
+Model terlatih tersedia di `satwa7_model.h5`. Tidak perlu retraining untuk menjalankan demo.
 
-## Jalankan
+## Menjalankan aplikasi
 
 ```bash
 git clone git@github.com:radhityax/satwalens.git
@@ -17,25 +17,25 @@ python wkwk/web_app.py
 
 Buka http://127.0.0.1:5000
 
-Upload JPG atau HEIC, atau klik foto contoh di halaman.
+Unggah JPG atau HEIC, atau klik gambar contoh di halaman.
 
-## Training ulang (opsional)
+## Retraining (opsional)
 
-Siapkan data di `satwa7/<kelas>/*.jpg`, minimal sekitar 60 foto per kelas.
+Susun dataset di `satwa7/<kelas>/`, satu subfolder per kelas, minimal sekitar 60 gambar per kelas.
 
 ```bash
 python wkwk/train_satwa.py
 ```
 
-Hasil tersimpan ke `satwa7_model.h5`.
+Tahap ini melatih classification head dengan frozen MobileNetV2 feature extractor dan menyimpan `satwa7_model.h5`. Partial fine-tuning lanjutan dapat dijalankan dengan `python wkwk/finetune_satwa.py`.
 
 Kelas: angsa, ayam, burung_air, iguana, merak, merpati, rusa, ular.
 
 ## Catatan
 
-- Foto kampus dipakai sebagai data uji, dan sebagian ikut training atas saran dosen.
-- Akurasi validasi 89% (174/195). Angka dari confusion matrix yang dihitung di seluruh data latih bukan akurasi uji.
-- Flask dev server untuk demo lokal, bukan untuk produksi.
-- Dataset Kaggle dan foto asli tidak ikut repo.
+- Gambar kampus awalnya merupakan held-out test set; atas masukan dosen, sebagian kemudian ditambahkan ke training set.
+- Akurasi holdout validation 89% (174/195). Confusion matrix yang dihitung pada training set bersifat in-sample diagnostic, bukan held-out test accuracy.
+- Flask development server ditujukan untuk demo lokal, bukan production WSGI server.
+- Dataset Kaggle dan gambar asli tidak disertakan dalam repo.
 
-Penjelasan lengkap ada di `wkwk/TUTORIAL.md`. Laporan model ada di `wkwk/LAPORAN_MODEL.md`.
+Dokumentasi lengkap ada di `wkwk/TUTORIAL.md`.

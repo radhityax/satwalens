@@ -1,8 +1,8 @@
 # SatwaLens - kode
 
-Panduan utama ada di `../README.md`. Jalankan semua perintah dari folder root repo, bukan dari `wkwk/`.
+Panduan utama ada di `../README.md`. Jalankan semua perintah dari root repo, bukan dari `wkwk/`.
 
-## Jalankan web
+## Menjalankan web
 
 Dari root repo:
 
@@ -17,36 +17,38 @@ Buka http://127.0.0.1:5000
 
 Di Windows, aktifkan venv dengan `.venv\Scripts\activate`.
 
-## Training ulang
+## Retraining
 
-Siapkan data di `satwa7/<kelas>/*.jpg`, minimal sekitar 60 foto per kelas, lalu dari root repo:
+Susun dataset gambar dengan satu subfolder per kelas di `satwa7/<kelas>/`, minimal sekitar 60 gambar per kelas.
+
+Tahap pertama adalah pelatihan classification head dengan MobileNetV2 feature extractor dalam keadaan frozen:
 
 ```bash
 python wkwk/train_satwa.py
 ```
 
-Model tahap beku tersimpan ke `satwa7_model.h5`.
+Model hasil head training disimpan ke `satwa7_model.h5`.
 
-Fine-tune lanjutan opsional setelah `train_satwa.py` selesai:
+Tahap kedua opsional berupa partial fine-tuning pada top layers:
 
 ```bash
 python wkwk/finetune_satwa.py
 ```
 
-`finetune_satwa.py` membuka 40 lapisan atas dengan learning rate kecil, seluruh BatchNorm tetap beku, memakai semua data, lalu menyimpan model akhir ke `satwa7_model.h5`.
+`finetune_satwa.py` unfreeze 40 layer teratas dengan learning rate yang lebih kecil, menjaga seluruh layer BatchNormalization tetap non-trainable dalam mode inferensi, menggunakan full training set tanpa validation split, lalu menyimpan model akhir ke `satwa7_model.h5`.
 
-## Evaluasi foto
+## Evaluasi
 
-Letakkan foto uji di `wkwk/heic_jpg/`, lalu dari root repo:
+Letakkan gambar evaluasi di `wkwk/heic_jpg/`, lalu dari root repo:
 
 ```bash
 python wkwk/eval_kampus.py
 ```
 
-Hasilnya ditulis ke `hasil_uji_kampus.csv`.
+Hasil inferensi ditulis ke `hasil_uji_kampus.csv`.
 
 ## Catatan
 
-- `satwa7_model.h5` sudah ada di root repo, jadi web bisa jalan tanpa training.
-- Kalau model tidak ada, `web_app.py` berhenti dan minta training dulu.
-- `test_angsa.py` adalah eksperimen biner awal dan memakai path data Kaggle lokal; tidak diperlukan untuk web app.
+- `satwa7_model.h5` sudah tersedia di root repo, sehingga web dapat berjalan tanpa retraining.
+- Jika model tidak ditemukan, `web_app.py` berhenti dan meminta `train_satwa.py` dijalankan lebih dulu.
+- `test_angsa.py` adalah eksperimen biner awal yang bergantung pada path dataset Kaggle lokal; tidak diperlukan oleh web app.

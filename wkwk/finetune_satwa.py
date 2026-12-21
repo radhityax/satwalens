@@ -18,11 +18,13 @@ tf.config.threading.set_inter_op_parallelism_threads(1)
 
 # Urutan reproduksi model akhir:
 # 1. python wkwk/train_satwa.py
-#    Melatih kepala classifier dengan backbone MobileNetV2 beku, validasi 89%.
-#    Menyimpan model tahap beku ke satwa7_model.h5.
+#    Transfer learning tahap classification head: MobileNetV2 feature extractor
+#    dalam keadaan frozen, classification head dilatih, holdout validation 89%.
+#    Menyimpan model hasil head training ke satwa7_model.h5.
 # 2. python wkwk/finetune_satwa.py  (file ini)
-#    Membuka 40 lapisan atas, learning rate kecil, BatchNorm tetap beku,
-#    latih lanjutan dengan seluruh data, lalu simpan model akhir FT ke file sama.
+#    Partial fine-tuning: unfreeze 40 layer teratas dengan learning rate kecil,
+#    seluruh BatchNormalization tetap non-trainable (mode inferensi),
+#    fine-tuning pada full training set, lalu simpan model akhir ke file sama.
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = ROOT / "satwa7_model.h5"
@@ -71,7 +73,8 @@ for layer in model.layers:
 if base is None:
     base = model.layers[1]
 
-# Nyalakan backbone, lalu bekukan BatchNorm dan semua lapisan kecuali 40 teratas.
+# Aktifkan trainability backbone, lalu set BatchNormalization non-trainable
+# dan batasi fine-tuning hanya pada 40 layer teratas.
 base.trainable = True
 n_layers = len(base.layers)
 for i, layer in enumerate(base.layers):
