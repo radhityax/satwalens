@@ -63,9 +63,3 @@ python wkwk/eval_kampus.py
 ```
 
 Hasil inferensi ditulis ke `hasil_uji_kampus.csv`.
-
-## Catatan
-
-- `satwa7_model.h5` sudah tersedia di root repo, sehingga web dapat berjalan tanpa retraining.
-- Jika model tidak ditemukan, `web_app.py` berhenti dan meminta `train_satwa.py` dijalankan lebih dulu.
-- `test_angsa.py` adalah eksperimen biner awal yang bergantung pada path dataset Kaggle lokal; tidak diperlukan oleh web app.
