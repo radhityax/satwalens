@@ -1,10 +1,8 @@
-# SatwaLens - kode
+# SatwaLens
 
-Panduan utama ada di `../README.md`. Jalankan semua perintah dari root repo, bukan dari `wkwk/`.
+Kode aplikasi dan skrip training. Panduan umum ada di `../README.md`. Jalankan semua perintah dari root repo.
 
-## Menjalankan web
-
-Dari root repo:
+## Web
 
 ```bash
 python -m venv .venv
@@ -15,51 +13,32 @@ python wkwk/web_app.py
 
 Buka http://127.0.0.1:5000
 
-Di Windows, aktifkan venv dengan `.venv\Scripts\activate`.
+## Training
 
-## Retraining
-
-Susun dataset gambar dengan satu subfolder per kelas di `satwa7/<kelas>/`, minimal sekitar 60 gambar per kelas.
-
-Tahap pertama adalah pelatihan classification head dengan MobileNetV2 feature extractor dalam keadaan frozen:
+Susun data `satwa7/<kelas>/*.jpg`, minimal 60 gambar per kelas.
 
 ```bash
 python wkwk/train_satwa.py
+python wkwk/finetune_satwa.py   # opsional, partial fine-tuning
 ```
 
-Model hasil head training disimpan ke `satwa7_model.h5`.
+Model tersimpan ke `satwa7_model.h5`.
 
-Tahap kedua opsional berupa partial fine-tuning pada top layers:
+## Tambah data
+
+- Kelas yang sudah ada: tambah JPG atau PNG ke `satwa7/<kelas>/`.
+- Kelas baru: buat folder `satwa7/<nama_kelas>/`, huruf kecil dan underscore. Nama folder jadi label.
+- HEIC dikonversi ke JPEG dulu untuk folder training. Web app mengonversi HEIC otomatis saat unggah.
+- Kelas baru: tambahkan entri `INFO` dan daftar `CLASSES` fallback di `wkwk/web_app.py`.
+- Sisakan beberapa foto sebagai test set buta. Jangan masukkan semua foto ke training.
+
+## Evaluasi dan laporan
 
 ```bash
-python wkwk/finetune_satwa.py
+python wkwk/eval_kampus.py     # tulis csv/hasil_uji_kampus.csv
+python wkwk/plot_report.py     # tulis images/training_curves.png dan images/validasi_per_kelas.png
 ```
 
-`finetune_satwa.py` unfreeze 40 layer teratas dengan learning rate yang lebih kecil, menjaga seluruh layer BatchNormalization tetap non-trainable dalam mode inferensi, menggunakan full training set tanpa validation split, lalu menyimpan model akhir ke `satwa7_model.h5`.
+## Catatan
 
-## Menambah data atau kelas
-
-- Untuk kelas yang sudah ada, salin gambar JPG atau PNG ke `satwa7/<kelas>/`.
-- Untuk kelas baru, buat folder baru dengan nama huruf kecil dan underscore, misal `satwa7/kucing/`, lalu isi gambar. Nama folder dipakai sebagai label kelas.
-- Gunakan minimal sekitar 60 gambar per kelas agar model tidak bias ke kelas yang lebih banyak fotonya.
-- Gambar HEIC dari iPhone perlu diubah ke JPEG sebelum training. Web app mengonversi HEIC saat unggahan, tetapi folder training memakai JPG. Konversi massal dapat memakai `pillow-heif` seperti dicontohkan di `TUTORIAL.md`.
-- Latih ulang dari root repo:
-
-```bash
-python wkwk/train_satwa.py
-python wkwk/finetune_satwa.py   # opsional, fine-tuning lanjutan
-```
-
-- `image_dataset_from_directory` membagi data latih dan validasi secara otomatis dengan `seed=42`, dan jumlah output Dense menyesuaikan jumlah folder kelas.
-- Jika menambah kelas baru, tambahkan entri `INFO` dan nama kelas pada daftar `CLASSES` fallback di `wkwk/web_app.py`. Pada clone tanpa folder `satwa7/`, daftar fallback itu yang dipakai.
-- Foto yang ingin dipakai sebagai uji buta jangan dimasukkan ke `satwa7/`. Simpan terpisah untuk evaluasi, karena foto yang sudah ikut training tidak bisa lagi dipakai sebagai uji yang tidak pernah dilihat model.
-
-## Evaluasi
-
-Letakkan gambar evaluasi di `wkwk/heic_jpg/`, lalu dari root repo:
-
-```bash
-python wkwk/eval_kampus.py
-```
-
-Hasil inferensi ditulis ke `hasil_uji_kampus.csv`.
+`test_angsa.py` adalah eksperimen biner awal yang butuh path data Kaggle lokal. Tidak dipakai oleh web app.

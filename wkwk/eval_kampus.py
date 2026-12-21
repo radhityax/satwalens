@@ -21,7 +21,9 @@ ROOT = HERE.parent
 MODEL_PATH = ROOT / "satwa7_model.h5"
 DATA_DIR = ROOT / "satwa7"
 GAMBAR = HERE / "heic_jpg"
-CSV_PATH = ROOT / "hasil_uji_kampus.csv"
+CSV_DIR = ROOT / "csv"
+CSV_DIR.mkdir(parents=True, exist_ok=True)
+CSV_PATH = CSV_DIR / "hasil_uji_kampus.csv"
 
 model = models.load_model(MODEL_PATH)
 CLASSES = sorted(os.listdir(DATA_DIR))

@@ -16,10 +16,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parent.parent
+CSV_DIR = ROOT / "csv"
+IMG_DIR = ROOT / "images"
+IMG_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def baca_csv(nama):
-    with open(ROOT / nama, newline="") as f:
+    with open(CSV_DIR / nama, newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -52,7 +55,7 @@ def plot_history():
 
     fig.suptitle("MobileNetV2 — fine-tune terbatas (lr 1e-5, 8 epoch)", fontsize=12)
     fig.tight_layout()
-    out = ROOT / "training_curves.png"
+    out = IMG_DIR / "training_curves.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("OK", out)
@@ -84,7 +87,7 @@ def plot_validasi():
     ax.legend(loc="lower right")
     ax.grid(axis="x", alpha=0.3)
     fig.tight_layout()
-    out = ROOT / "validasi_per_kelas.png"
+    out = IMG_DIR / "validasi_per_kelas.png"
     fig.savefig(out, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print("OK", out)
