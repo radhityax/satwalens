@@ -1,0 +1,9 @@
+*.png
+*.heic
+*.HEIC
+*.jpg
+*.JPG
+*.h5
+venv/
+.venv/
+*.zip
