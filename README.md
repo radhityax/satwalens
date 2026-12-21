@@ -25,14 +25,14 @@ git clone → install dependencies → siapkan folder data → training → jala
 ## 2. Clone repository
 
 ```bash
-git clone https://github.com/radhityax/blah-blah.git
-cd blah-blah
+git clone https://github.com/radhityax/satwalens.git
+cd satwalens
 ```
 
 Struktur setelah clone:
 
 ```
-blah-blah/
+satwa-lens/
 ├── requirements.txt
 ├── README.md
 └── wkwk/
