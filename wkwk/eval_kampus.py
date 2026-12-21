@@ -15,11 +15,13 @@ os.environ["OMP_NUM_THREADS"] = "2"
 tf.config.threading.set_intra_op_parallelism_threads(2)
 tf.config.threading.set_inter_op_parallelism_threads(1)
 
-ROOT = "/mnt/430356562D272084/new-era-git/data_science"
-MODEL_PATH = f"{ROOT}/satwa7_model.h5"
-DATA_DIR = f"{ROOT}/satwa7"
-GAMBAR = f"{ROOT}/wkwk/heic_jpg"
-CSV_PATH = f"{ROOT}/hasil_uji_kampus.csv"
+from pathlib import Path
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+MODEL_PATH = ROOT / "satwa7_model.h5"
+DATA_DIR = ROOT / "satwa7"
+GAMBAR = HERE / "heic_jpg"
+CSV_PATH = ROOT / "hasil_uji_kampus.csv"
 
 model = models.load_model(MODEL_PATH)
 CLASSES = sorted(os.listdir(DATA_DIR))

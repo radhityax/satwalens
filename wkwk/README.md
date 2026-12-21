@@ -1,29 +1,44 @@
-# SatwaLens
+# SatwaLens - kode
 
-Cara jalanin. Penjelasan panjang di [TUTORIAL.md](TUTORIAL.md).
+Panduan utama ada di `../README.md`. Jalankan semua perintah dari folder root repo, bukan dari `wkwk/`.
 
-```bash
-cd /mnt/430356562D272084/new-era-git/data_science
-PY=.venv/bin/python
-```
+## Jalankan web
 
-Training:
+Dari root repo:
 
 ```bash
-$PY wkwk/test_angsa.py     # model biner angsa
-$PY wkwk/train_satwa.py    # model multi-kelas
-$PY wkwk/eval_kampus.py    # update hasil_uji_kampus.csv
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python wkwk/web_app.py
 ```
 
-Web:
+Buka http://127.0.0.1:5000
+
+Di Windows, aktifkan venv dengan `.venv\Scripts\activate`.
+
+## Training ulang
+
+Siapkan data di `satwa7/<kelas>/*.jpg`, minimal sekitar 60 foto per kelas, lalu dari root repo:
 
 ```bash
-cd /mnt/430356562D272084/new-era-git/data_science/wkwk
-../.venv/bin/flask --app web_app run --host 0.0.0.0 --port 5000
+python wkwk/train_satwa.py
 ```
 
-Buka `http://127.0.0.1:5000`. Curl cepat (dari folder `wkwk`):
+Model tersimpan ke `satwa7_model.h5`.
+
+## Evaluasi foto
+
+Letakkan foto uji di `wkwk/heic_jpg/`, lalu dari root repo:
 
 ```bash
-curl -s -F "file=@heic_jpg/angsa.jpg" http://127.0.0.1:5000/predict
+python wkwk/eval_kampus.py
 ```
+
+Hasilnya ditulis ke `hasil_uji_kampus.csv`.
+
+## Catatan
+
+- `satwa7_model.h5` sudah ada di root repo, jadi web bisa jalan tanpa training.
+- Kalau model tidak ada, `web_app.py` berhenti dan minta training dulu.
+- `test_angsa.py` adalah eksperimen biner awal dan memakai path data Kaggle lokal; tidak diperlukan untuk web app.
