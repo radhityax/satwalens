@@ -69,16 +69,20 @@ def plot_validasi():
     benar = [int(r["benar"]) for r in rows]
     total = [int(r["total_validasi"]) for r in rows]
 
+    total_benar = sum(benar)
+    total_val = sum(total)
+    overall = 100.0 * total_benar / total_val if total_val else 0.0
+
     warna = ["#2e7d32" if x >= 90 else "#f9a825" if x >= 75 else "#c62828"
              for x in recall]
 
     fig, ax = plt.subplots(figsize=(9, 4.8))
     bars = ax.barh(kelas[::-1], recall[::-1], color=warna[::-1])
-    ax.axvline(89, color="#1565c0", linestyle="--", linewidth=1.5,
-               label="Rata-rata validasi 89%")
+    ax.axvline(overall, color="#1565c0", linestyle="--", linewidth=1.5,
+               label=f"Rata-rata validasi {overall:.0f}%")
     ax.set_xlim(0, 105)
     ax.set_xlabel("Recall / akurasi per kelas (%)")
-    ax.set_title("Akurasi Validasi per Kelas — 174/195 = 89%")
+    ax.set_title(f"Akurasi Validasi per Kelas — {total_benar}/{total_val} = {overall:.0f}%")
 
     for bar, b, t, r in zip(bars, benar[::-1], total[::-1], recall[::-1]):
         ax.text(bar.get_width() + 1, bar.get_y() + bar.get_height() / 2,

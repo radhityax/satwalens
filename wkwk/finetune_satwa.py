@@ -27,7 +27,10 @@ tf.config.threading.set_inter_op_parallelism_threads(1)
 #    fine-tuning pada full training set, lalu simpan model akhir ke file sama.
 
 ROOT = Path(__file__).resolve().parent.parent
-MODEL_PATH = ROOT / "satwa7_model.h5"
+import os as _os
+INPUT_MODEL = Path(_os.environ.get("FT_INPUT", str(ROOT / "satwa7_model.h5")))
+OUTPUT_MODEL = Path(_os.environ.get("SATWALENS_MODEL_OUT", str(ROOT / "satwa7_model.h5")))
+MODEL_PATH = INPUT_MODEL
 DATA_DIR = ROOT / "satwa7"
 
 TOP_UNFREEZE = 40
@@ -110,5 +113,11 @@ last_loss = history.history.get("loss", [None])[-1]
 print(f"\nFine-tune selesai. accuracy latih terakhir: {last_acc:.4f}, loss: {last_loss:.4f}")
 print("Catatan: ini data latih (in-sample), bukan akurasi uji buta.")
 
-model.save(MODEL_PATH)
-print(f"Saved {MODEL_PATH}")
+if str(OUTPUT_MODEL) == str(INPUT_MODEL) and INPUT_MODEL.exists():
+    import shutil, time
+    bk = INPUT_MODEL.with_name(INPUT_MODEL.stem + ".backup-" + time.strftime("%Y%m%d-%H%M%S") + INPUT_MODEL.suffix)
+    shutil.copy2(INPUT_MODEL, bk)
+    print("Backup:", bk)
+OUTPUT_MODEL.parent.mkdir(parents=True, exist_ok=True)
+model.save(OUTPUT_MODEL)
+print(f"Saved {OUTPUT_MODEL}")

@@ -1,10 +1,16 @@
 import os
+import shutil
 from pathlib import Path
 
-os.environ["TF_NUM_INTEROP_THREADS"] = "1"
-os.environ["TF_NUM_INTRAOP_THREADS"] = "2"
-os.environ["OMP_NUM_THREADS"] = "2"
-os.environ["MKL_NUM_THREADS"] = "2"
+def _setdefault_threads():
+    # Studio passes CPU count via the child env; default stays fixed for reproducibility.
+    os.environ.setdefault("TF_NUM_INTEROP_THREADS", "1")
+    os.environ.setdefault("TF_NUM_INTRAOP_THREADS", "2")
+    os.environ.setdefault("OMP_NUM_THREADS", "2")
+    os.environ.setdefault("MKL_NUM_THREADS", "2")
+
+
+_setdefault_threads()
 
 import numpy as np
 import tensorflow as tf
@@ -14,12 +20,15 @@ from tensorflow.keras import layers, models
 from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2, preprocess_input
 
 tf.keras.utils.set_random_seed(42)
-tf.config.threading.set_intra_op_parallelism_threads(2)
-tf.config.threading.set_inter_op_parallelism_threads(1)
+_INTRA = int(os.environ.get("TF_NUM_INTRAOP_THREADS", "2"))
+_INTER = int(os.environ.get("TF_NUM_INTEROP_THREADS", "1"))
+tf.config.threading.set_intra_op_parallelism_threads(_INTRA)
+tf.config.threading.set_inter_op_parallelism_threads(_INTER)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "satwa7"
-MODEL_PATH = ROOT / "satwa7_model.h5"
+MODEL_PATH = Path(os.environ.get("SATWALENS_MODEL_OUT", str(ROOT / "satwa7_model.h5")))
+MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 CLASSES = sorted(os.listdir(DATA_DIR))
 EPOCHS = 15
 
@@ -78,6 +87,12 @@ cm = confusion_matrix(y_true, y_pred, labels=list(range(len(CLASSES))))
 print("\nConfusion matrix (nilai):")
 for i, c in enumerate(CLASSES):
     print(f"  {c}: {cm[i][i]}/{int((y_true == i).sum())}")
+
+# Direct CLI training writes the active model. Keep a fallback so a good model is never silently lost.
+if not os.environ.get("SATWALENS_MODEL_OUT") and MODEL_PATH.exists():
+    backup = ROOT / "satwa7_model.backup.h5"
+    shutil.copy2(MODEL_PATH, backup)
+    print(f"Previous active model backed up to {backup}")
 
 model.save(MODEL_PATH)
 print(f"Saved {MODEL_PATH}")

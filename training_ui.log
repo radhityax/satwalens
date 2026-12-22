@@ -1,0 +1,103 @@
+$ train + fine-tune
+cwd: /mnt/430356562D272084/new-era-git/data_science
+threads: 2 (seed 42)
+output model: /mnt/430356562D272084/new-era-git/data_science/candidates/candidate_a78698cd.h5 (not active until promoted)
+
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797870000.290605  135709 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Found 1238 files belonging to 9 classes.
+Using 991 files for training.
+E0000 00:00:1797870003.785319  135709 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: ===
+external/xla/xla/stream_executor/cuda/cuda_status.cc:50
+
+Found 1238 files belonging to 9 classes.
+Using 247 files for validation.
+Class weights: {0: 1.2372034956304618, 1: 1.310846560846561, 2: 0.30930087390761546, 3: 1.3593964334705075, 4: 2.247165532879819, 5: 1.2803617571059431, 6: 1.8662900188323917, 7: 1.619281045751634, 8: 0.9253034547152195}
+/mnt/430356562D272084/new-era-git/data_science/.venv/lib/python3.14/site-packages/keras/src/trainers/epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+Epoch 1/15
+62/62 - 37s - 601ms/step - accuracy: 0.1302 - loss: 2.4932 - val_accuracy: 0.2308 - val_loss: 2.1322
+Epoch 2/15
+62/62 - 32s - 516ms/step - accuracy: 0.2634 - loss: 2.0068 - val_accuracy: 0.4008 - val_loss: 1.7695
+Epoch 3/15
+62/62 - 41s - 668ms/step - accuracy: 0.4248 - loss: 1.6623 - val_accuracy: 0.5385 - val_loss: 1.4883
+Epoch 4/15
+62/62 - 35s - 572ms/step - accuracy: 0.5399 - loss: 1.4221 - val_accuracy: 0.6761 - val_loss: 1.2411
+Epoch 5/15
+62/62 - 32s - 514ms/step - accuracy: 0.6438 - loss: 1.2179 - val_accuracy: 0.7206 - val_loss: 1.0784
+Epoch 6/15
+62/62 - 37s - 599ms/step - accuracy: 0.7124 - loss: 1.0469 - val_accuracy: 0.7571 - val_loss: 0.9530
+Epoch 7/15
+62/62 - 37s - 599ms/step - accuracy: 0.7508 - loss: 0.9277 - val_accuracy: 0.7854 - val_loss: 0.8417
+Epoch 8/15
+62/62 - 36s - 581ms/step - accuracy: 0.7760 - loss: 0.8237 - val_accuracy: 0.8057 - val_loss: 0.7637
+Epoch 9/15
+62/62 - 43s - 695ms/step - accuracy: 0.7962 - loss: 0.7596 - val_accuracy: 0.8219 - val_loss: 0.6963
+Epoch 10/15
+62/62 - 31s - 503ms/step - accuracy: 0.8194 - loss: 0.6795 - val_accuracy: 0.8219 - val_loss: 0.6516
+Epoch 11/15
+62/62 - 35s - 561ms/step - accuracy: 0.8375 - loss: 0.6110 - val_accuracy: 0.8259 - val_loss: 0.6163
+Epoch 12/15
+62/62 - 34s - 543ms/step - accuracy: 0.8517 - loss: 0.5775 - val_accuracy: 0.8381 - val_loss: 0.5788
+Epoch 13/15
+62/62 - 36s - 580ms/step - accuracy: 0.8476 - loss: 0.5357 - val_accuracy: 0.8421 - val_loss: 0.5491
+Epoch 14/15
+62/62 - 39s - 624ms/step - accuracy: 0.8708 - loss: 0.4955 - val_accuracy: 0.8421 - val_loss: 0.5229
+Epoch 15/15
+62/62 - 33s - 528ms/step - accuracy: 0.8779 - loss: 0.4667 - val_accuracy: 0.8543 - val_loss: 0.4979
+
+Akurasi validasi (9 kelas): 85%
+Class order: ['angsa', 'ayam', 'burung_air', 'iguana', 'kalkun', 'merak', 'merpati', 'rusa', 'ular']
+
+Confusion matrix (nilai):
+  angsa: 13/16
+  ayam: 22/25
+  burung_air: 56/74
+  iguana: 20/20
+  kalkun: 13/15
+  merak: 20/22
+  merpati: 9/11
+  rusa: 17/19
+  ular: 41/45
+WARNING:absl:You are saving your model as an HDF5 file via `model.save()` or `keras.saving.save_model(model)`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')` or `keras.saving.save_model(model, 'my_model.keras')`. 
+Saved /mnt/430356562D272084/new-era-git/data_science/candidates/candidate_a78698cd.h5
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1797870564.113149  135708 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+Found 1238 files belonging to 9 classes.
+E0000 00:00:1797870568.021883  135708 cuda_platform.cc:57] failed call to cuInit: INTERNAL: CUDA error: Failed call to cuInit: UNKNOWN ERROR (303)
+=== Source Location Trace: === 
+external/xla/xla/stream_executor/cuda/cuda_status.cc:50
+
+Class weights: {0: 1.3100529100529101, 1: 1.2619775739041794, 2: 0.31989664082687336, 3: 1.361936193619362, 4: 2.1493055555555554, 5: 1.2736625514403292, 6: 1.965079365079365, 7: 1.5810983397190295, 8: 0.8387533875338753}
+Kelas: ['angsa', 'ayam', 'burung_air', 'iguana', 'kalkun', 'merak', 'merpati', 'rusa', 'ular']
+Lapisan backbone: 154, 40 teratas dilatih
+Parameter dilatih: 1674889
+/mnt/430356562D272084/new-era-git/data_science/.venv/lib/python3.14/site-packages/keras/src/trainers/epoch_iterator.py:74: UserWarning: `shuffle=True` was passed, but will be ignored since the data `x` was provided as a tf.data.Dataset. The Dataset is expected to already be shuffled (via `.shuffle(buffer_size)`).
+  self.data_adapter = data_adapters.get_data_adapter(
+Epoch 1/8
+78/78 - 51s - 660ms/step - accuracy: 0.8732 - loss: 0.3547
+Epoch 2/8
+78/78 - 42s - 539ms/step - accuracy: 0.8958 - loss: 0.2481
+Epoch 3/8
+78/78 - 46s - 594ms/step - accuracy: 0.9176 - loss: 0.1930
+Epoch 4/8
+78/78 - 44s - 561ms/step - accuracy: 0.9321 - loss: 0.1686
+Epoch 5/8
+78/78 - 42s - 538ms/step - accuracy: 0.9370 - loss: 0.1487
+Epoch 6/8
+78/78 - 45s - 578ms/step - accuracy: 0.9459 - loss: 0.1217
+Epoch 7/8
+78/78 - 43s - 555ms/step - accuracy: 0.9620 - loss: 0.0866
+Epoch 8/8
+78/78 - 85s - 1s/step - accuracy: 0.9556 - loss: 0.1032
+
+Fine-tune selesai. accuracy latih terakhir: 0.9556, loss: 0.1032
+Catatan: ini data latih (in-sample), bukan akurasi uji buta.
+Backup: /mnt/430356562D272084/new-era-git/data_science/candidates/candidate_a78698cd.backup-20261221-233612.h5
+WARNING:absl:You are saving your model as an HDF5 file via `model.save()` or `keras.saving.save_model(model)`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')` or `keras.saving.save_model(model, 'my_model.keras')`. 
+Saved /mnt/430356562D272084/new-era-git/data_science/candidates/candidate_a78698cd.h5
+
+[Studio] Training finished. New candidate: candidate_a78698cd.h5. Use 'Use now' to activate.
