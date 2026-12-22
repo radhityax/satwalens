@@ -8,7 +8,7 @@ Penjelasan panjang: [TUTORIAL.md](TUTORIAL.md). Laporan: [LAPORAN_MODEL.md](LAPO
 ## Jalankan web
 
 ```bash
-cd /mnt/430356562D272084/new-era-git/data_science/wkwk
+cd wkwk
 ../.venv/bin/flask --app web_app run --host 0.0.0.0 --port 5000
 ```
 
@@ -24,7 +24,7 @@ Training dari web **tidak menimpa model aktif**. Hasil masuk `../candidates/`; t
 ## Latih ulang dari terminal (opsional)
 
 ```bash
-cd /mnt/430356562D272084/new-era-git/data_science
+cd ..
 .venv/bin/python wkwk/train_satwa.py      # frozen -> satwa7_model.h5 + backup
 .venv/bin/python wkwk/finetune_satwa.py  # fine-tune model aktif
 .venv/bin/python wkwk/evaluate_report.py # hitung ulang csv + grafik
