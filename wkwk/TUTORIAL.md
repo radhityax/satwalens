@@ -621,3 +621,32 @@ satwalens/
 ├── confusion_matrix.png
 └── uploads/ (auto dibuat web app)
 ```
+
+---
+
+## Update terbaru (ringkas & reproducible)
+
+Bagian ini acuan cepat yang sesuai keadaan akhir proyek.
+
+### Kelas & split foto taman
+- 9 kelas: angsa, ayam, burung_air, iguana, kalkun, merak, merpati, rusa, ular.
+- `../satwa7/<kelas>/` = data latih: foto Kaggle + foto taman yang salinannya diawali `TRAIN_`.
+- Foto taman yang diawali `TEST_` disimpan terpisah di `../test_kampus/<kelas>/` dan TIDAK pernah masuk folder `satwa7/`, jadi tidak ikut dilatih. Ada 17 foto yang ditahan sebagai data uji.
+- File asli tetap di `wkwk/heic_jpg/` dan `../foto-terkini-jpg/`; penandaan `TRAIN_`/`TEST_` hanya pada salinan di folder dataset.
+
+### Alur latih dari web
+1. Jalankan Flask, buka `/studio`.
+2. Tambah data atau hapus kelas bila perlu.
+3. Klik **Train**: backend menjalankan `train_satwa.py` (beku) lalu `finetune_satwa.py` (fine-tune) dalam satu rantai. Hasil ditulis ke `candidates/candidate_<hex>.h5`; model aktif tidak ditimpa.
+4. Di `/setting` (atau Studio): **Use** mengaktifkan candidate (model lama disalin ke backup), **Delete** membuang candidate, **Keep** menyimpan tanpa aktifkan, **Restore** kembali ke backup.
+- Setara terminal: `python wkwk/train_satwa.py` lalu `python wkwk/finetune_satwa.py`. Jangan jalankan terminal bersamaan dengan Train dari web.
+
+### Reproducibility
+- Acak tetap: `tf.keras.utils.set_random_seed(42)`; split validasi 80/20 dengan seed yang sama.
+- CPU dibatasi 2 thread: `TF_NUM_INTRAOP_THREADS=2`, `TF_NUM_INTEROP_THREADS=1`, `OMP_NUM_THREADS=2`, `MKL_NUM_THREADS=2`.
+- MobileNetV2 pretrained ImageNet, input 224x224x3, `preprocess_input`, GlobalAveragePooling2D, Dropout 0.2, Dense softmax. Tahap akhir: fine-tune 40 lapisan teratas dengan BatchNorm tetap beku dan learning rate 1e-5.
+- Evaluasi: `python wkwk/evaluate_report.py` menulis `csv/metrik_validasi_per_kelas.csv` dan grafik ke `images/`; `python wkwk/eval_kampus.py` menguji foto di `wkwk/heic_jpg/`.
+
+### Catatan metrik yang jujur
+- Pada split bersih (17 foto taman ditahan; 1192 data, 238 validasi), akurasi validasi tahap beku adalah 86% (204/238).
+- Model fine-tune yang dilatih sebelum pemisahan dapat angka validasi lebih tinggi, tetapi foto validasi ikut dipakai pada tahap fine-tune (in-sample); jangan diklaim sebagai uji buta. Uji taman yang belum pernah dilihat model adalah folder `test_kampus/`; skornya dilaporkan terpisah setelah evaluasi.
