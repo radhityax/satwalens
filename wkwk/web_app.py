@@ -16,15 +16,15 @@ from tensorflow.keras import models
 from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2, preprocess_input
 
 INFO = {
-    "angsa": {"latin": "Anser anser", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "burung_air": {"latin": "Aves (Anatidae/Rallidae/Ardeidae)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "iguana": {"latin": "Iguana iguana", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "kalkun": {"latin": "Meleagris gallopavo", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "merak": {"latin": "Pavo muticus", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "merpati": {"latin": "Columba livia", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
-    "rusa": {"latin": "Rusa timorensis (Cervus timorensis)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "viviparous (live birth)"},
-    "ular": {"latin": "Serpentes (subordo ular)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "mixed: oviparous and viviparous"},
-    "ayam": {"latin": "Gallus gallus domesticus", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous (lays eggs)"},
+    "angsa": {"latin": "Anser anser", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "burung_air": {"latin": "Aves (Anatidae/Rallidae/Ardeidae)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "iguana": {"latin": "Iguana iguana", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "kalkun": {"latin": "Meleagris gallopavo", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "merak": {"latin": "Pavo muticus", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "merpati": {"latin": "Columba livia", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
+    "rusa": {"latin": "Rusa timorensis (Cervus timorensis)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "viviparous"},
+    "ular": {"latin": "Serpentes (subordo ular)", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous / viviparous"},
+    "ayam": {"latin": "Gallus gallus domesticus", "habitat": "Taman Unesa Lidah Wetan", "reproduksi": "oviparous"},
 }
 
 app = Flask(__name__)
@@ -102,13 +102,26 @@ HTML = """<!doctype html>
     #lightbox.show { display: flex; }
     #lightbox img { max-width: 94%; max-height: 90%; border-radius: 8px; }
     #lbClose { position: absolute; top: 12px; right: 22px; font-size: 42px; line-height: 1; color: #fff; background: none; border: none; cursor: pointer; }
-    /* suckless: sharp corners, black / white only */
-    * { border-radius: 0 !important; }
-    .card, .right, .shot, .cmd, ul.classes, .card img, .sample, input, select, .probs li { border-color: #000 !important; background-color: #fff !important; }
-    .badge, button, a.dl { background: #000 !important; color: #fff !important; border: 1px solid #000 !important; }
-    button.ghost, .ghost { background: #fff !important; color: #000 !important; }
-    .del { color: #000 !important; }
-    #preview, #lightbox img { border-radius: 0 !important; }
+    /* ===== friendly modern theme ===== */
+    body { background: linear-gradient(160deg,#eef4ff 0%,#f7fbff 45%,#eefbf4 100%) !important; color:#102033; }
+    .wrap { max-width:1040px; }
+    header h1 { font-size:40px; letter-spacing:.5px; background:linear-gradient(90deg,#1565c0,#00897b); -webkit-background-clip:text; background-clip:text; color:transparent; margin-bottom:6px; }
+    .sub { color:#4a6076; font-size:17px; }
+    nav a { background:#fff; border:1px solid #d7e3f0; border-radius:999px; padding:7px 16px; display:inline-block; box-shadow:0 2px 8px rgba(21,101,192,.08); text-decoration:none !important; color:#1565c0 !important; font-weight:700; }
+    nav a:hover { background:#1565c0; color:#fff !important; }
+    .right, .card { background:#fff !important; border:1px solid #e2eaf3 !important; border-radius:18px !important; box-shadow:0 12px 34px rgba(16,48,82,.10); }
+    .shot { border:2px dashed #b9d2ef !important; border-radius:18px !important; background:#f6faff !important; }
+    .sample { border:3px solid #d7e3f0 !important; border-radius:14px !important; box-shadow:0 3px 10px rgba(16,48,82,.10); }
+    .sample:hover { border-color:#1565c0 !important; transform:translateY(-2px); }
+    .badge { background:linear-gradient(90deg,#1565c0,#00897b) !important; border:none !important; border-radius:14px !important; font-size:24px; padding:13px 22px; box-shadow:0 8px 20px rgba(21,101,192,.28); }
+    .probs li { border-bottom:1px solid #eef3f8 !important; padding:9px 2px; }
+    .probs li.top { color:#0d47a1; }
+    .card { background:linear-gradient(180deg,#fbfdff,#f3f8ff) !important; }
+    input[type=file] { font-size:15px; }
+    #preview, #lightbox img { border-radius:14px !important; }
+    .loading { color:#1565c0; font-weight:700; font-size:16px; display:flex; align-items:center; justify-content:center; gap:12px; padding:26px; }
+    .loading::before { content:""; width:22px; height:22px; border:3px solid #cfe0f5; border-top-color:#1565c0; border-radius:50%; animation:slspin .8s linear infinite; flex:0 0 auto; }
+    @keyframes slspin { to { transform:rotate(360deg); } }
   </style>
 </head>
 <body>
@@ -131,7 +144,6 @@ HTML = """<!doctype html>
             <img class="sample" data-name="angsa.jpg" src="/samples/angsa.jpg" alt="angsa">
             <img class="sample" data-name="ayam.jpg" src="/samples/ayam.jpg" alt="ayam">
             <img class="sample" data-name="merak_betina.jpg" src="/samples/merak_betina.jpg" alt="merak">
-            <img class="sample" data-name="iguana.jpg" src="/samples/iguana.jpg" alt="iguana">
           </div>
         </div>
 
@@ -196,7 +208,7 @@ HTML = """<!doctype html>
     async function sendFile(file, url) {
       preview.src = url;
       preview.style.display = "block";
-      result.innerHTML = '<div class="loading">Processing...</div>';
+      result.innerHTML = '<div class="loading">Model membaca foto, tunggu sebentar…</div>';
       const fd = new FormData();
       fd.append("file", file);
       try {
@@ -496,7 +508,9 @@ def studio():
 
 def _latest_candidate():
     if CAND_DIR.exists():
-        cands = sorted(CAND_DIR.glob("*.h5"), key=lambda p: p.stat().st_mtime, reverse=True)
+        # Hanya model final candidate_<hex>.h5; kecualikan cadangan tahap frozen (*.backup-*.h5).
+        cands = [p for p in CAND_DIR.glob("candidate_*.h5") if ".backup" not in p.name]
+        cands.sort(key=lambda p: p.stat().st_mtime, reverse=True)
         if cands:
             return cands[0]
     return None

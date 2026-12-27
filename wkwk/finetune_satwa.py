@@ -113,7 +113,9 @@ last_loss = history.history.get("loss", [None])[-1]
 print(f"\nFine-tune selesai. accuracy latih terakhir: {last_acc:.4f}, loss: {last_loss:.4f}")
 print("Catatan: ini data latih (in-sample), bukan akurasi uji buta.")
 
-if str(OUTPUT_MODEL) == str(INPUT_MODEL) and INPUT_MODEL.exists():
+# Cadangan hanya untuk jalur CLI (menulis model utama). Saat training web, OUTPUT adalah file candidate
+# yang boleh dibuang, dan cadangan antara justru mengotori folder candidate + salah dipilih saat promote.
+if not _os.environ.get("SATWALENS_MODEL_OUT") and INPUT_MODEL.exists():
     import shutil, time
     bk = INPUT_MODEL.with_name(INPUT_MODEL.stem + ".backup-" + time.strftime("%Y%m%d-%H%M%S") + INPUT_MODEL.suffix)
     shutil.copy2(INPUT_MODEL, bk)
